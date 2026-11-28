@@ -1,0 +1,648 @@
+
+/*
+    Chapter 8 - Character and String Handling
+    Demonstration of character, string and memory functions.
+
+    این برنامه توابع مهم فصل ۸ زبان C را در چند بخش
+    دسته‌بندی کرده و نحوه استفاده از آن‌ها را نشان می‌دهد.
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include <errno.h>
+
+
+/* =========================================================
+   1. CHARACTER-TESTING FUNCTIONS
+   توابع بررسی نوع کاراکتر
+   ========================================================= */
+
+void characterTesting(void)
+{
+    printf("\n========== 1. CHARACTER TESTING ==========\n");
+
+    char ch = 'A';
+
+    /*
+       isdigit: بررسی می‌کند آیا کاراکتر رقم 0 تا 9 است؟
+       isalpha: بررسی می‌کند آیا کاراکتر حرف الفباست؟
+       isalnum: بررسی می‌کند آیا کاراکتر حرف یا رقم است؟
+       isxdigit: بررسی می‌کند آیا کاراکتر رقم مبنای 16 است؟
+    */
+
+    printf("Character: %c\n", ch);
+
+    printf("isdigit:  %d\n", isdigit((unsigned char)ch) != 0);
+    printf("isalpha:  %d\n", isalpha((unsigned char)ch) != 0);
+    printf("isalnum:  %d\n", isalnum((unsigned char)ch) != 0);
+    printf("isxdigit: %d\n", isxdigit((unsigned char)ch) != 0);
+
+    /*
+       islower: بررسی حروف کوچک
+       isupper: بررسی حروف بزرگ
+       tolower: تبدیل حرف به کوچک
+       toupper: تبدیل حرف به بزرگ
+    */
+
+    char lower = 'b';
+    char upper = 'G';
+
+    printf("\nislower('%c'): %d\n",
+           lower, islower((unsigned char)lower) != 0);
+
+    printf("isupper('%c'): %d\n",
+           upper, isupper((unsigned char)upper) != 0);
+
+    printf("tolower('%c'): %c\n",
+           upper, tolower((unsigned char)upper));
+
+    printf("toupper('%c'): %c\n",
+           lower, toupper((unsigned char)lower));
+
+    /*
+       isspace: کاراکترهای فاصله‌ای مانند space و tab و newline
+       iscntrl: کاراکترهای کنترلی مانند newline و tab
+       ispunct: علائم نگارشی مانند ! و ?
+       isprint: کاراکترهای قابل چاپ، شامل space
+       isgraph: کاراکترهای قابل نمایش به‌جز space
+    */
+
+    char space = ' ';
+    char newline = '\n';
+    char punctuation = '!';
+
+    printf("\nisspace(' '): %d\n",
+           isspace((unsigned char)space) != 0);
+
+    printf("iscntrl('\\n'): %d\n",
+           iscntrl((unsigned char)newline) != 0);
+
+    printf("ispunct('!'): %d\n",
+           ispunct((unsigned char)punctuation) != 0);
+
+    printf("isprint(' '): %d\n",
+           isprint((unsigned char)space) != 0);
+
+    printf("isgraph(' '): %d\n",
+           isgraph((unsigned char)space) != 0);
+
+    printf("isgraph('A'): %d\n",
+           isgraph((unsigned char)'A') != 0);
+}
+
+
+/* =========================================================
+   2. STRING-TO-NUMBER CONVERSION
+   تبدیل رشته به عدد
+   ========================================================= */
+
+void stringToNumber(void)
+{
+    printf("\n========== 2. STRING TO NUMBER ==========\n");
+
+    char *endPtr;
+
+    /*
+       strtod:
+       تبدیل ابتدای یک رشته به عدد اعشاری از نوع double.
+
+       endPtr آدرس اولین کاراکتری را نگه می‌دارد
+       که دیگر بخشی از عدد نیست.
+    */
+
+    const char *doubleText = "123.456abc";
+
+    double doubleValue = strtod(doubleText, &endPtr);
+
+    printf("strtod result: %.3f\n", doubleValue);
+    printf("Remaining text: %s\n", endPtr);
+
+
+    /*
+       strtol:
+       تبدیل رشته به عدد صحیح از نوع long.
+
+       آرگومان سوم، مبنای عدد است.
+       مبنای 10 یعنی دستگاه ده‌دهی.
+    */
+
+    const char *longText = "-2500xyz";
+
+    long longValue = strtol(longText, &endPtr, 10);
+
+    printf("\nstrtol result: %ld\n", longValue);
+    printf("Remaining text: %s\n", endPtr);
+
+
+    /*
+       strtoul:
+       تبدیل رشته به عدد صحیح بدون علامت از نوع unsigned long.
+
+       مبنای صفر یعنی مبنا از پیشوند رشته تشخیص داده شود:
+       0x برای مبنای 16
+       0 برای مبنای 8
+       در غیر این صورت مبنای 10
+    */
+
+    const char *unsignedText = "0xFFrest";
+
+    unsigned long unsignedValue =
+        strtoul(unsignedText, &endPtr, 0);
+
+    printf("\nstrtoul result: %lu\n", unsignedValue);
+    printf("Remaining text: %s\n", endPtr);
+
+    /*
+       نکته:
+       برای بررسی خطاهای تبدیل عددی می‌توان errno را
+       قبل از تبدیل صفر کرد و سپس نتیجه را بررسی کرد.
+    */
+}
+
+
+/* =========================================================
+   3. INPUT AND OUTPUT FUNCTIONS
+   توابع ورودی و خروجی کاراکتر و رشته
+   ========================================================= */
+
+void inputOutputFunctions(void)
+{
+    printf("\n========== 3. INPUT AND OUTPUT ==========\n");
+
+    char name[100];
+
+    /*
+       fgets:
+       دریافت رشته از ورودی استاندارد.
+
+       حداکثر 99 کاراکتر خوانده می‌شود و یک خانه
+       برای کاراکتر پایان رشته '\0' باقی می‌ماند.
+
+       برخلاف scanf("%s")، تابع fgets می‌تواند
+       فاصله‌های بین کلمات را نیز دریافت کند.
+    */
+
+    printf("Enter your full name: ");
+
+    if (fgets(name, sizeof(name), stdin) != NULL) {
+
+        printf("Your name: ");
+
+        /*
+           putchar:
+           چاپ یک کاراکتر در خروجی استاندارد.
+           این حلقه کاراکترهای رشته را یکی‌یکی چاپ می‌کند.
+        */
+
+        for (size_t i = 0; name[i] != '\0'; ++i) {
+            putchar((unsigned char)name[i]);
+        }
+    }
+
+    /*
+       getchar:
+       دریافت یک کاراکتر از ورودی استاندارد.
+
+       در این نقطه، پس از fgets، کاراکتر newline
+       ورودی قبلی مصرف شده است؛ بنابراین می‌توان
+       یک کاراکتر جدید از کاربر دریافت کرد.
+    */
+
+    printf("\nEnter one character: ");
+
+    int inputCharacter = getchar();
+
+    if (inputCharacter != EOF) {
+        printf("You entered: ");
+        putchar(inputCharacter);
+        putchar('\n');
+    }
+}
+
+
+/* =========================================================
+   4. FORMATTED STRING FUNCTIONS
+   توابع قالب‌بندی رشته
+   ========================================================= */
+
+void formattedStringFunctions(void)
+{
+    printf("\n========== 4. FORMATTED STRINGS ==========\n");
+
+    char formattedText[100];
+
+    /*
+       sprintf:
+       خروجی قالب‌بندی‌شده را به‌جای چاپ روی صفحه،
+       داخل یک آرایه کاراکتری ذخیره می‌کند.
+
+       توجه: باید اندازه مقصد برای متن تولیدشده کافی باشد.
+    */
+
+    int age = 22;
+    double average = 17.75;
+
+    sprintf(formattedText,
+            "Age: %d, Average: %.2f",
+            age, average);
+
+    printf("sprintf result: %s\n", formattedText);
+
+
+    /*
+       sscanf:
+       اطلاعات را از یک رشته با قالب مشخص استخراج می‌کند.
+
+       برخلاف scanf که معمولاً از ورودی استاندارد می‌خواند،
+       sscanf از یک رشته می‌خواند.
+    */
+
+    const char *data = "Negar 22 17.75";
+
+    char studentName[30];
+    int studentAge;
+    double studentAverage;
+
+    int converted = sscanf(data, "%29s %d %lf",
+                           studentName,
+                           &studentAge,
+                           &studentAverage);
+
+    if (converted == 3) {
+        printf("\nsscanf result:\n");
+        printf("Name: %s\n", studentName);
+        printf("Age: %d\n", studentAge);
+        printf("Average: %.2f\n", studentAverage);
+    }
+}
+
+
+/* =========================================================
+   5. STRING COPY FUNCTIONS
+   توابع کپی رشته
+   ========================================================= */
+
+void stringCopyFunctions(void)
+{
+    printf("\n========== 5. STRING COPY ==========\n");
+
+    char source[] = "Programming";
+    char destination1[30];
+    char destination2[30] = {0};
+
+    /*
+       strcpy:
+       کپی کامل رشته مبدا در مقصد، به همراه '\0'.
+
+       مقصد باید ظرفیت کافی برای تمام رشته داشته باشد.
+    */
+
+    strcpy(destination1, source);
+
+    printf("strcpy result: %s\n", destination1);
+
+
+    /*
+       strncpy:
+       حداکثر n کاراکتر از رشته مبدا را کپی می‌کند.
+
+       نکته بسیار مهم:
+       اگر طول رشته مبدا به n برسد یا بیشتر باشد،
+       strncpy الزاماً '\0' را در مقصد قرار نمی‌دهد.
+
+       در این مثال مقصد از ابتدا صفر شده است؛
+       بنابراین رشته مقصد پایان‌دهنده دارد.
+    */
+
+    strncpy(destination2, source, 5);
+
+    printf("strncpy result: %s\n", destination2);
+}
+
+
+/* =========================================================
+   6. STRING CONCATENATION FUNCTIONS
+   توابع اتصال رشته‌ها
+   ========================================================= */
+
+void stringConcatenationFunctions(void)
+{
+    printf("\n========== 6. STRING CONCATENATION ==========\n");
+
+    char first[50] = "Hello";
+    char second[50] = "Hello";
+
+    /*
+       strcat:
+       رشته مبدا را به انتهای رشته مقصد اضافه می‌کند.
+       '\0' قبلی مقصد با اولین کاراکتر رشته جدید جایگزین
+       می‌شود و '\0' جدید در انتهای رشته قرار می‌گیرد.
+    */
+
+    strcat(first, " World");
+
+    printf("strcat result: %s\n", first);
+
+
+    /*
+       strncat:
+       حداکثر n کاراکتر از رشته مبدا را به مقصد اضافه می‌کند.
+       این تابع در انتهای رشته مقصد '\0' قرار می‌دهد.
+
+       ظرفیت مقصد باید برای رشته نهایی کافی باشد.
+    */
+
+    strncat(second, " Programming", 4);
+
+    printf("strncat result: %s\n", second);
+}
+
+
+/* =========================================================
+   7. STRING COMPARISON FUNCTIONS
+   توابع مقایسه رشته‌ها
+   ========================================================= */
+
+void stringComparisonFunctions(void)
+{
+    printf("\n========== 7. STRING COMPARISON ==========\n");
+
+    char first[] = "Apple";
+    char second[] = "Apricot";
+    char third[] = "Apple";
+
+    /*
+       strcmp:
+       دو رشته را از نظر لغوی مقایسه می‌کند.
+
+       نتیجه:
+       صفر: دو رشته برابرند.
+       عدد منفی: رشته اول از نظر ترتیب مقایسه کوچک‌تر است.
+       عدد مثبت: رشته اول از نظر ترتیب مقایسه بزرگ‌تر است.
+
+       به مقدار دقیق عدد مثبت یا منفی تکیه نمی‌کنیم.
+    */
+
+    printf("strcmp(first, third): %d\n",
+           strcmp(first, third));
+
+    printf("strcmp(first, second): %d\n",
+           strcmp(first, second));
+
+
+    /*
+       strncmp:
+       حداکثر n کاراکتر ابتدایی دو رشته را مقایسه می‌کند.
+    */
+
+    printf("strncmp(first, second, 2): %d\n",
+           strncmp(first, second, 2));
+
+    printf("strncmp(first, second, 3): %d\n",
+           strncmp(first, second, 3));
+}
+
+
+/* =========================================================
+   8. STRING SEARCHING FUNCTIONS
+   توابع جست‌وجو در رشته
+   ========================================================= */
+
+void stringSearchingFunctions(void)
+{
+    printf("\n========== 8. STRING SEARCHING ==========\n");
+
+    const char text[] = "C Programming Language";
+    const char *result;
+
+    /*
+       strchr:
+       اولین محل وقوع یک کاراکتر را در رشته پیدا می‌کند.
+    */
+
+    result = strchr(text, 'g');
+
+    if (result != NULL) {
+        printf("strchr: %s\n", result);
+    }
+
+
+    /*
+       strcspn:
+       تعداد کاراکترهای ابتدایی رشته را که هیچ‌کدام
+       از کاراکترهای رشته دوم نیستند، برمی‌گرداند.
+    */
+
+    printf("strcspn: %zu\n",
+           strcspn(text, "aeiou"));
+
+
+    /*
+       strpbrk:
+       اولین کاراکتر رشته اول را پیدا می‌کند که
+       در مجموعه کاراکترهای رشته دوم وجود داشته باشد.
+    */
+
+    result = strpbrk(text, "aeiou");
+
+    if (result != NULL) {
+        printf("strpbrk: %s\n", result);
+    }
+
+
+    /*
+       strrchr:
+       آخرین محل وقوع یک کاراکتر را در رشته پیدا می‌کند.
+    */
+
+    result = strrchr(text, 'a');
+
+    if (result != NULL) {
+        printf("strrchr: %s\n", result);
+    }
+
+
+    /*
+       strspn:
+       تعداد کاراکترهای ابتدایی رشته را می‌شمارد
+       که همگی در مجموعه کاراکترهای مجاز رشته دوم هستند.
+    */
+
+    printf("strspn: %zu\n",
+           strspn("12345abc", "0123456789"));
+
+
+    /*
+       strstr:
+       اولین محل وقوع یک زیررشته را در رشته اصلی پیدا می‌کند.
+    */
+
+    result = strstr(text, "Language");
+
+    if (result != NULL) {
+        printf("strstr: %s\n", result);
+    }
+
+
+    /*
+       strtok:
+       رشته را بر اساس جداکننده‌ها به بخش‌های کوچک‌تر
+       (Token) تقسیم می‌کند.
+
+       نکته:
+       strtok رشته اصلی را تغییر می‌دهد.
+       بنابراین باید روی یک آرایه قابل تغییر اجرا شود،
+       نه روی رشته ثابت یا string literal.
+    */
+
+    char sentence[] = "C,Java,Python,JavaScript";
+
+    char *token = strtok(sentence, ",");
+
+    printf("\nstrtok tokens:\n");
+
+    while (token != NULL) {
+        printf("%s\n", token);
+
+        // ادامه جست‌وجو در همان رشته
+        token = strtok(NULL, ",");
+    }
+}
+
+
+/* =========================================================
+   9. MEMORY FUNCTIONS
+   توابع کار با حافظه
+   ========================================================= */
+
+void memoryFunctions(void)
+{
+    printf("\n========== 9. MEMORY FUNCTIONS ==========\n");
+
+    /*
+       memcpy:
+       تعداد مشخصی بایت را از مبدا به مقصد کپی می‌کند.
+
+       اگر محدوده مبدا و مقصد هم‌پوشانی داشته باشند،
+       استفاده از memcpy رفتار تعریف‌نشده دارد.
+    */
+
+    char source[] = "Computer";
+    char destination[20] = {0};
+
+    memcpy(destination, source, strlen(source) + 1);
+
+    printf("memcpy result: %s\n", destination);
+
+
+    /*
+       memmove:
+       مشابه memcpy است؛ اما برای محدوده‌های حافظه
+       هم‌پوشان نیز ایمن است.
+    */
+
+    char overlapping[] = "ABCDEFG";
+
+    memmove(overlapping + 2, overlapping, 5);
+
+    printf("memmove result: %s\n", overlapping);
+
+
+    /*
+       memcmp:
+       دو بلوک حافظه را به اندازه n بایت مقایسه می‌کند.
+
+       نتیجه صفر یعنی n بایت مورد مقایسه برابرند.
+    */
+
+    char data1[] = "ABC";
+    char data2[] = "ABD";
+
+    printf("memcmp result: %d\n",
+           memcmp(data1, data2, 3));
+
+
+    /*
+       memchr:
+       اولین محل وقوع یک بایت مشخص را در محدوده حافظه
+       به اندازه n بایت پیدا می‌کند.
+    */
+
+    char memoryData[] = "Hello World";
+
+    char *found = memchr(memoryData, 'W', sizeof(memoryData));
+
+    if (found != NULL) {
+        printf("memchr result: %s\n", found);
+    }
+
+
+    /*
+       memset:
+       تعداد مشخصی بایت از حافظه را با یک مقدار پر می‌کند.
+
+       در این مثال 5 خانه اول آرایه با کاراکتر '*'
+       پر می‌شوند.
+    */
+
+    char buffer[10] = "123456789";
+
+    memset(buffer, '*', 5);
+
+    printf("memset result: %s\n", buffer);
+}
+
+
+/* =========================================================
+   10. ERROR MESSAGE FUNCTION
+   تابع نمایش پیام خطا
+   ========================================================= */
+
+void errorMessageFunction(void)
+{
+    printf("\n========== 10. ERROR MESSAGE ==========\n");
+
+    /*
+       strerror:
+       شماره خطا را دریافت می‌کند و پیام متنی مربوط
+       به آن را برمی‌گرداند.
+
+       متن دقیق پیام به سیستم‌عامل و پیاده‌سازی کتابخانه
+       استاندارد C وابسته است.
+    */
+
+    printf("Error message: %s\n", strerror(EINVAL));
+}
+
+
+/* =========================================================
+   MAIN FUNCTION
+   نقطه شروع اجرای برنامه
+   ========================================================= */
+
+int main(void)
+{
+    characterTesting();
+
+    stringToNumber();
+
+    inputOutputFunctions();
+
+    formattedStringFunctions();
+
+    stringCopyFunctions();
+
+    stringConcatenationFunctions();
+
+    stringComparisonFunctions();
+
+    stringSearchingFunctions();
+
+    memoryFunctions();
+
+    errorMessageFunction();
+
+    return 0;
+}
