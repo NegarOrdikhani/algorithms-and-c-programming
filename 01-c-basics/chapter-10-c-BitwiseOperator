@@ -1,0 +1,106 @@
+
+#include <stdio.h>
+#include <limits.h>
+
+// تابع نمایش تمام بیت‌های یک عدد بدون علامت
+void displayBits(unsigned int value)
+{
+    // محاسبه تعداد بیت‌های نوع unsigned int
+    size_t totalBits = sizeof(value) * CHAR_BIT;
+
+    // حرکت از بیت پرارزش‌تر به بیت کم‌ارزش‌تر
+    for (size_t bit = totalBits; bit-- > 0; )
+    {
+        // انتقال بیت موردنظر به انتهای عدد و استخراج آن با AND
+        printf("%u", (value >> bit) & 1u);
+    }
+
+    printf("\n");
+}
+
+int main(void)
+{
+    unsigned int a = 12;
+    unsigned int b = 10;
+
+    printf("A = %u\n", a);
+    printf("Binary A: ");
+    displayBits(a);
+
+    printf("\nB = %u\n", b);
+    printf("Binary B: ");
+    displayBits(b);
+
+    // AND بیتی: فقط بیت‌هایی که در هر دو عدد 1 هستند
+    printf("\nA & B = %u\n", a & b);
+    displayBits(a & b);
+
+    // OR بیتی: اگر یکی از بیت‌ها 1 باشد، نتیجه 1 است
+    printf("\nA | B = %u\n", a | b);
+    displayBits(a | b);
+
+    // XOR بیتی: اگر دو بیت متفاوت باشند، نتیجه 1 است
+    printf("\nA ^ B = %u\n", a ^ b);
+    displayBits(a ^ b);
+
+    // NOT بیتی: تمام بیت‌ها را معکوس می‌کند
+    printf("\n~A = %u\n", ~a);
+    displayBits(~a);
+
+    // شیفت به چپ: انتقال بیت‌ها به سمت چپ
+    printf("\nA << 1 = %u\n", a << 1);
+    displayBits(a << 1);
+
+    // شیفت به راست: انتقال بیت‌ها به سمت راست
+    printf("\nA >> 1 = %u\n", a >> 1);
+    displayBits(a >> 1);
+
+    // ساخت ماسک برای بیت شماره 2
+    unsigned int mask = 1u << 2;
+
+    printf("\nMask for bit 2: ");
+    displayBits(mask);
+
+    // روشن کردن بیت شماره 2
+    unsigned int number = 8;
+    number |= mask;
+
+    printf("\nAfter setting bit 2: %u\n", number);
+    displayBits(number);
+
+    // خاموش کردن بیت شماره 2
+    number &= ~mask;
+
+    printf("\nAfter clearing bit 2: %u\n", number);
+    displayBits(number);
+
+    // معکوس کردن بیت شماره 2
+    number ^= mask;
+
+    printf("\nAfter toggling bit 2: %u\n", number);
+    displayBits(number);
+
+    // بررسی روشن بودن بیت شماره 2
+    if (number & mask)
+    {
+        printf("\nBit 2 is ON\n");
+    }
+    else
+    {
+        printf("\nBit 2 is OFF\n");
+    }
+
+    // نمایش عملگرهای انتسابی بیتی
+    unsigned int x = 12;
+
+    x &= 10;  // x = x & 10
+    x |= 2;   // x = x | 2
+    x ^= 4;   // x = x ^ 4
+    x <<= 1;  // x = x << 1
+    x >>= 2;  // x = x >> 2
+
+    printf("\nFinal value of x = %u\n", x);
+    displayBits(x);
+
+    return 0;
+}

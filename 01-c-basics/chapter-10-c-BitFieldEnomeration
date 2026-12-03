@@ -1,0 +1,225 @@
+
+#include <stdio.h>
+
+// ==========================================
+// 1. Enumeration - ثابت‌های شمارشی
+// ==========================================
+
+// تعریف خال‌های کارت
+enum Suit
+{
+    HEARTS = 0,     // دل
+    DIAMONDS,       // خشت
+    CLUBS,          // گشنیز
+    SPADES          // پیک
+};
+
+// تعریف رنگ کارت
+enum Color
+{
+    RED = 0,        // قرمز
+    BLACK           // سیاه
+};
+
+// ==========================================
+// 2. Structure + Bit Fields
+// ==========================================
+
+struct Card
+{
+    // Anonymous Structure:
+    // ساختار بدون نام که اعضای آن مستقیماً قابل دسترسی هستند
+
+    struct
+    {
+        unsigned int face : 4;   // 4 بیت برای مقدار یا تصویر کارت
+        unsigned int suit : 2;   // 2 بیت برای خال کارت
+        unsigned int color : 1;  // 1 بیت برای رنگ کارت
+
+        unsigned int : 1;        // Unnamed Bit Field
+                                 // یک بیت بدون نام
+    };
+
+    // Anonymous Union:
+    // دو عضو حافظه مشترک دارند و هم‌زمان
+    // نمی‌توان به عنوان دو مقدار مستقل از آن‌ها استفاده کرد
+
+    union
+    {
+        unsigned int numericValue; // مقدار عددی کارت
+        char symbol;                // نماد کارت مانند J یا Q
+    };
+};
+
+// ==========================================
+// 3. Function: Display Card
+// ==========================================
+
+// دریافت اشاره‌گر به ساختار کارت و نمایش اطلاعات آن
+void displayCard(const struct Card *card)
+{
+    printf("\n========== CARD INFORMATION ==========\n");
+
+    // نمایش مقدار Face
+    printf("Face: %u\n", card->face);
+
+    // نمایش خال کارت با استفاده از enum
+    printf("Suit: ");
+
+    switch (card->suit)
+    {
+        case HEARTS:
+            printf("Hearts\n");
+            break;
+
+        case DIAMONDS:
+            printf("Diamonds\n");
+            break;
+
+        case CLUBS:
+            printf("Clubs\n");
+            break;
+
+        case SPADES:
+            printf("Spades\n");
+            break;
+    }
+
+    // نمایش رنگ کارت
+    printf("Color: ");
+
+    if (card->color == RED)
+    {
+        printf("Red\n");
+    }
+    else
+    {
+        printf("Black\n");
+    }
+
+    // نمایش عضو فعال Union
+    // برای کارت‌های عددی از numericValue استفاده می‌کنیم
+    // برای کارت‌های تصویری از symbol استفاده می‌کنیم
+
+    if (card->face <= 10)
+    {
+        printf("Numeric Value: %u\n", card->numericValue);
+    }
+    else
+    {
+        printf("Symbol: %c\n", card->symbol);
+    }
+
+    printf("======================================\n");
+}
+
+// ==========================================
+// 4. Main Function
+// ==========================================
+
+int main(void)
+{
+    // ایجاد یک متغیر از نوع Card
+    // تمام اعضا در ابتدا صفر می‌شوند
+    struct Card card1 = {0};
+
+    unsigned int faceInput;
+    unsigned int suitInput;
+    unsigned int colorInput;
+
+    // --------------------------------------
+    // دریافت مقدار کارت
+    // --------------------------------------
+
+    printf("Enter Face (0-15): ");
+
+    // بررسی موفقیت ورودی و محدوده مجاز
+    if (scanf("%u", &faceInput) != 1 || faceInput > 15)
+    {
+        printf("Invalid Face!\n");
+        return 1;
+    }
+
+    // --------------------------------------
+    // دریافت خال کارت
+    // --------------------------------------
+
+    printf("\nEnter Suit:\n");
+    printf("0 = Hearts\n");
+    printf("1 = Diamonds\n");
+    printf("2 = Clubs\n");
+    printf("3 = Spades\n");
+
+    printf("Your choice: ");
+
+    // بررسی معتبر بودن ورودی
+    if (scanf("%u", &suitInput) != 1 || suitInput > 3)
+    {
+        printf("Invalid Suit!\n");
+        return 1;
+    }
+
+    // --------------------------------------
+    // دریافت رنگ کارت
+    // --------------------------------------
+
+    printf("\nEnter Color:\n");
+    printf("0 = Red\n");
+    printf("1 = Black\n");
+
+    printf("Your choice: ");
+
+    // بررسی معتبر بودن ورودی
+    if (scanf("%u", &colorInput) != 1 || colorInput > 1)
+    {
+        printf("Invalid Color!\n");
+        return 1;
+    }
+
+    // --------------------------------------
+    // ذخیره اطلاعات در Bit Fields
+    // --------------------------------------
+
+    card1.face = faceInput;
+    card1.suit = suitInput;
+    card1.color = colorInput;
+
+    // --------------------------------------
+    // ذخیره اطلاعات در Anonymous Union
+    // --------------------------------------
+
+    if (faceInput <= 10)
+    {
+        // اگر کارت عددی باشد، مقدار را در numericValue می‌گذاریم
+        card1.numericValue = faceInput;
+    }
+    else
+    {
+        // اگر کارت تصویری باشد، نماد آن را در symbol ذخیره می‌کنیم
+        char symbols[] = {'J', 'Q', 'K', 'A', '?'};
+
+        card1.symbol = symbols[faceInput - 11];
+    }
+
+    // --------------------------------------
+    // نمایش اطلاعات کارت
+    // --------------------------------------
+
+    displayCard(&card1);
+
+    // --------------------------------------
+    // نمایش مقادیر enum
+    // --------------------------------------
+
+    printf("\n========== ENUM VALUES ==========\n");
+
+    printf("HEARTS   = %d\n", HEARTS);
+    printf("DIAMONDS = %d\n", DIAMONDS);
+    printf("CLUBS    = %d\n", CLUBS);
+    printf("SPADES   = %d\n", SPADES);
+
+    printf("RED      = %d\n", RED);
+    printf("BLACK    = %d\n", BLACK);
+
+    return 0;
+}

@@ -1,0 +1,201 @@
+
+#include <stdio.h>
+
+// ======================================================
+// 1. تعریف Structure برای مقایسه با Union
+// ======================================================
+
+// در Structure هر عضو فضای حافظه مستقل دارد.
+struct DataStruct {
+
+    int integerValue;
+
+    float floatValue;
+
+    char characterValue;
+};
+
+
+// ======================================================
+// 2. تعریف Union
+// ======================================================
+
+// در Union تمام اعضا از یک فضای حافظه مشترک استفاده می‌کنند.
+union DataUnion {
+
+    int integerValue;
+
+    float floatValue;
+
+    char characterValue;
+};
+
+
+// ======================================================
+// 3. تابع نمایش اطلاعات Union
+// ======================================================
+
+// این تابع یک اشاره‌گر به Union دریافت می‌کند.
+// const باعث می‌شود تابع نتواند اعضای Union را از طریق
+// این اشاره‌گر تغییر دهد.
+void displayInteger(const union DataUnion *data) {
+
+    // دسترسی به عضو Union با عملگر ->
+    printf("Integer value: %d\n", data->integerValue);
+}
+
+
+int main(void) {
+
+    // ==================================================
+    // 4. مقایسه اندازه Structure و Union
+    // ==================================================
+
+    printf("========== SIZE COMPARISON ==========\n");
+
+    // محاسبه اندازه Structure
+    printf("Size of Structure: %zu bytes\n",
+           sizeof(struct DataStruct));
+
+    // محاسبه اندازه Union
+    printf("Size of Union: %zu bytes\n",
+           sizeof(union DataUnion));
+
+
+    // ==================================================
+    // 5. تعریف متغیر از نوع Union
+    // ==================================================
+
+    printf("\n========== UNION DECLARATION ==========\n");
+
+    // ساخت یک متغیر از نوع Union
+    union DataUnion data;
+
+
+    // ==================================================
+    // 6. استفاده از عضو integerValue
+    // ==================================================
+
+    printf("\n========== INTEGER MEMBER ==========\n");
+
+    // مقداردهی عضو integerValue
+    data.integerValue = 100;
+
+    // نمایش مقدار عضو فعال
+    printf("Integer value: %d\n", data.integerValue);
+
+
+    // ==================================================
+    // 7. استفاده از عضو floatValue
+    // ==================================================
+
+    printf("\n========== FLOAT MEMBER ==========\n");
+
+    // فضای حافظه مشترک اکنون برای floatValue استفاده می‌شود.
+    data.floatValue = 25.5f;
+
+    // نمایش عضو مقداردهی‌شده
+    printf("Float value: %.2f\n", data.floatValue);
+
+
+    // ==================================================
+    // 8. استفاده از عضو characterValue
+    // ==================================================
+
+    printf("\n========== CHARACTER MEMBER ==========\n");
+
+    // فضای حافظه مشترک اکنون برای characterValue استفاده می‌شود.
+    data.characterValue = 'A';
+
+    // نمایش مقدار عضو فعال
+    printf("Character value: %c\n", data.characterValue);
+
+
+    // ==================================================
+    // 9. مقداردهی اولیه Union هنگام تعریف
+    // ==================================================
+
+    printf("\n========== UNION INITIALIZATION ==========\n");
+
+    // در مقداردهی معمولی، عضو اول Union مقداردهی می‌شود.
+    union DataUnion data1 = {500};
+
+    printf("First member value: %d\n", data1.integerValue);
+
+
+    // ==================================================
+    // 10. مقداردهی اولیه عضو مشخص با Designated Initializer
+    // ==================================================
+
+    // با استفاده از . نام عضوی را که می‌خواهیم
+    // مقداردهی اولیه شود مشخص می‌کنیم.
+    union DataUnion data2 = {
+        .floatValue = 12.75f
+    };
+
+    printf("Designated float value: %.2f\n",
+           data2.floatValue);
+
+
+    // ==================================================
+    // 11. انتساب دو Union هم‌نوع
+    // ==================================================
+
+    printf("\n========== UNION ASSIGNMENT ==========\n");
+
+    // تعریف Union جدید
+    union DataUnion data3;
+
+    // کپی کل مقدار Union از data1 به data3
+    data3 = data1;
+
+    // چون data1.integerValue مقداردهی شده بود،
+    // مقدار عضو متناظر را از data3 می‌خوانیم.
+    printf("Copied integer value: %d\n",
+           data3.integerValue);
+
+
+    // ==================================================
+    // 12. استفاده از Pointer به Union
+    // ==================================================
+
+    printf("\n========== POINTER TO UNION ==========\n");
+
+    // تعریف اشاره‌گر و قرار دادن آدرس data1 در آن
+    union DataUnion *ptr = &data1;
+
+    // دسترسی به عضو Union با عملگر ->
+    displayInteger(ptr);
+
+
+    // ==================================================
+    // 13. بررسی آدرس اعضای Union
+    // ==================================================
+
+    printf("\n========== MEMBER ADDRESSES ==========\n");
+
+    // نمایش آدرس اعضای مختلف Union
+    // اعضای Union از یک محل حافظه مشترک شروع می‌شوند.
+    printf("Address of integerValue: %p\n",
+           (void *)&data.integerValue);
+
+    printf("Address of floatValue: %p\n",
+           (void *)&data.floatValue);
+
+    printf("Address of characterValue: %p\n",
+           (void *)&data.characterValue);
+
+
+    // ==================================================
+    // 14. نمایش اندازه یک متغیر Union
+    // ==================================================
+
+    printf("\n========== SIZE OF UNION VARIABLE ==========\n");
+
+    // اندازه متغیر Union برحسب بایت
+    printf("Size of data: %zu bytes\n", sizeof(data));
+
+
+    // پایان موفقیت‌آمیز برنامه
+    return 0;
+}
