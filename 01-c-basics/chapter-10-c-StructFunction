@@ -1,0 +1,387 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#define CARDS 52
+#define FACES 13
+#define SUITS 4
+
+// ==========================================================
+// بخش اول: تعریف ساختارها و typedef
+// مربوط به بخش 10.6
+// ==========================================================
+
+// تعریف ساختار Student و ایجاد نام مستعار Student
+typedef struct {
+    int id;
+    char name[30];
+    float gpa;
+} Student;
+
+
+// تعریف ساختار Card و ایجاد نام مستعار Card
+typedef struct {
+    const char *face;  // رتبه کارت، مانند Ace یا King
+    const char *suit;  // خال کارت، مانند Hearts یا Spades
+} Card;
+
+
+// ==========================================================
+// بخش دوم: استفاده از ساختارها در توابع
+// مربوط به بخش 10.5
+// ==========================================================
+
+// دریافت ساختار به صورت Pass by Value
+// در این حالت یک کپی از ساختار به تابع ارسال می‌شود.
+void displayStudent(Student s) {
+
+    printf("Student ID: %d\n", s.id);
+    printf("Student Name: %s\n", s.name);
+    printf("Student GPA: %.2f\n", s.gpa);
+}
+
+
+// دریافت آدرس ساختار با Pointer
+// در این حالت تابع می‌تواند ساختار اصلی را تغییر دهد.
+void updateGPA(Student *s, float newGPA) {
+
+    // دسترسی به عضو ساختار با عملگر ->
+    s->gpa = newGPA;
+}
+
+
+// دریافت اشاره‌گر const به ساختار
+// تابع می‌تواند اطلاعات را بخواند، اما اجازه تغییر آن‌ها را ندارد.
+void displayStudentReadOnly(const Student *s) {
+
+    printf("ID: %d\n", s->id);
+    printf("Name: %s\n", s->name);
+    printf("GPA: %.2f\n", s->gpa);
+}
+
+
+// تابعی که یک ساختار Student را برمی‌گرداند.
+Student createStudent(int id, const char name[], float gpa) {
+
+    // ساخت و مقداردهی اولیه یک متغیر ساختاری محلی
+    Student s = {id, "", gpa};
+
+    // کپی نام در آرایه نام
+    // محدود کردن تعداد کاراکترها برای جلوگیری از سرریز آرایه
+    snprintf(s.name, sizeof(s.name), "%s", name);
+
+    // بازگرداندن کل ساختار
+    return s;
+}
+
+
+// ==========================================================
+// بخش سوم: توابع مربوط به کارت‌ها
+// مربوط به بخش 10.7
+// ==========================================================
+
+// نمایش یک کارت
+// ساختار Card به صورت مقدار به تابع ارسال می‌شود.
+void displayCard(Card card) {
+
+    printf("%s of %s\n", card.face, card.suit);
+}
+
+
+// نمایش کارت با استفاده از Pointer
+// این بار آدرس کارت دریافت می‌شود.
+void displayCardByPointer(const Card *card) {
+
+    // دسترسی به اعضای ساختار با ->
+    printf("%s of %s\n", card->face, card->suit);
+}
+
+
+// بر زدن کارت‌ها با الگوریتم Fisher-Yates
+void shuffle(Card deck[]) {
+
+    // از آخرین خانه آرایه به سمت خانه دوم حرکت می‌کنیم.
+    for (int i = CARDS - 1; i > 0; --i) {
+
+        // انتخاب یک اندیس تصادفی از صفر تا i
+        int j = rand() % (i + 1);
+
+        // متغیر موقت از نوع Card
+        Card temp = deck[i];
+
+        // جابه‌جایی دو ساختار
+        // انتساب مستقیم ساختارهای هم‌نوع مجاز است.
+        deck[i] = deck[j];
+        deck[j] = temp;
+    }
+}
+
+
+// ساخت تمام کارت‌های دسته
+void initializeDeck(Card deck[],
+                    const char *face[],
+                    const char *suit[]) {
+
+    int index = 0;
+
+    // حلقه بیرونی برای انتخاب خال
+    for (int s = 0; s < SUITS; ++s) {
+
+        // حلقه داخلی برای انتخاب رتبه
+        for (int f = 0; f < FACES; ++f) {
+
+            // مقداردهی اعضای ساختار کارت
+            deck[index].face = face[f];
+            deck[index].suit = suit[s];
+
+            ++index;
+        }
+    }
+}
+
+
+// نمایش تمام کارت‌های دسته
+void displayDeck(const Card deck[]) {
+
+    for (int i = 0; i < CARDS; ++i) {
+
+        // ارسال آدرس کارت به تابع
+        displayCardByPointer(&deck[i]);
+    }
+}
+
+
+// ==========================================================
+// بخش چهارم: Union
+// مربوط به بخش 10.8
+// ==========================================================
+
+// تعریف یک Union با سه عضو از نوع‌های متفاوت
+union Data {
+
+    int integerValue;
+    float floatValue;
+    char characterValue;
+};
+
+
+// تابع نمایش Union
+void demonstrateUnion(void) {
+
+    printf("\n========== UNION DEMONSTRATION ==========\n");
+
+    // تعریف Union و مقداردهی اولیه عضو اول
+    union Data data = {0};
+
+    // اختصاص مقدار به عضو integerValue
+    data.integerValue = 100;
+
+    // خواندن همان عضوی که مقداردهی شده است
+    printf("Integer value: %d\n", data.integerValue);
+
+    // اکنون مقدار عضو floatValue را تغییر می‌دهیم.
+    // این عضو با عضو قبلی فضای حافظه مشترک دارد.
+    data.floatValue = 25.5f;
+
+    // بعد از نوشتن floatValue، عضو فعال مورد استفاده همین عضو است.
+    printf("Float value: %.2f\n", data.floatValue);
+
+    // اکنون عضو characterValue را مقداردهی می‌کنیم.
+    data.characterValue = 'A';
+
+    printf("Character value: %c\n", data.characterValue);
+
+    // اندازه Union بر اساس بزرگ‌ترین عضو و الزامات هم‌ترازی است.
+    printf("Size of union Data: %zu bytes\n", sizeof(data));
+
+    // کپی یک Union در Union دیگر
+    union Data anotherData;
+
+    anotherData = data;
+
+    printf("Copied character value: %c\n",
+           anotherData.characterValue);
+}
+
+
+// ==========================================================
+// تابع اصلی برنامه
+// ==========================================================
+
+int main(void) {
+
+    // ======================================================
+    // 1. بررسی Structure و typedef
+    // ======================================================
+
+    printf("========== STRUCTURE AND TYPEDEF ==========\n");
+
+    // ساخت یک متغیر Student با استفاده از typedef
+    // دیگر نیازی به نوشتن struct Student نیست.
+    Student student1 = {1001, "Negar", 18.5};
+
+    // ساخت دانشجوی دوم با استفاده از تابعی که ساختار برمی‌گرداند
+    Student student2 = createStudent(1002, "Sara", 19.0);
+
+
+    // ======================================================
+    // 2. دسترسی مستقیم به اعضای ساختار با .
+    // مربوط به بخش 10.4
+    // ======================================================
+
+    printf("\nStudent 1 using dot operator:\n");
+
+    printf("ID: %d\n", student1.id);
+    printf("Name: %s\n", student1.name);
+    printf("GPA: %.2f\n", student1.gpa);
+
+
+    // ======================================================
+    // 3. دسترسی به اعضای ساختار با ->
+    // مربوط به بخش 10.4
+    // ======================================================
+
+    // تعریف Pointer به ساختار Student
+    Student *studentPtr = &student1;
+
+    printf("\nStudent 1 using arrow operator:\n");
+
+    printf("ID: %d\n", studentPtr->id);
+    printf("Name: %s\n", studentPtr->name);
+    printf("GPA: %.2f\n", studentPtr->gpa);
+
+    // عبارت زیر معادل studentPtr->id است:
+    printf("ID using (*ptr).member: %d\n",
+           (*studentPtr).id);
+
+
+    // ======================================================
+    // 4. ارسال ساختار به تابع با Pass by Value
+    // مربوط به بخش 10.5
+    // ======================================================
+
+    printf("\n========== PASS BY VALUE ==========\n");
+
+    // یک کپی از student1 به تابع ارسال می‌شود.
+    displayStudent(student1);
+
+
+    // ======================================================
+    // 5. ارسال آدرس ساختار به تابع
+    // مربوط به بخش 10.5
+    // ======================================================
+
+    printf("\n========== PASS BY POINTER ==========\n");
+
+    // ارسال آدرس student1
+    // تابع مقدار GPA ساختار اصلی را تغییر می‌دهد.
+    updateGPA(&student1, 20.0);
+
+    printf("Updated GPA: %.2f\n", student1.gpa);
+
+
+    // ======================================================
+    // 6. استفاده از const در Pointer به ساختار
+    // مربوط به بخش 10.5
+    // ======================================================
+
+    printf("\n========== CONST STRUCTURE POINTER ==========\n");
+
+    // تابع فقط اجازه خواندن اطلاعات را دارد.
+    displayStudentReadOnly(&student1);
+
+
+    // ======================================================
+    // 7. برگرداندن ساختار از تابع
+    // مربوط به بخش 10.5
+    // ======================================================
+
+    printf("\n========== STRUCTURE RETURN ==========\n");
+
+    // student2 قبلاً با استفاده از createStudent ساخته شده است.
+    displayStudent(student2);
+
+
+    // ======================================================
+    // 8. ساخت دسته کارت
+    // مربوط به بخش 10.7
+    // ======================================================
+
+    printf("\n========== CARD SHUFFLING ==========\n");
+
+    // آرایه رتبه‌های کارت
+    const char *face[FACES] = {
+        "Ace", "Deuce", "Three", "Four", "Five",
+        "Six", "Seven", "Eight", "Nine", "Ten",
+        "Jack", "Queen", "King"
+    };
+
+    // آرایه خال‌های کارت
+    const char *suit[SUITS] = {
+        "Hearts", "Diamonds", "Clubs", "Spades"
+    };
+
+    // آرایه‌ای از 52 ساختار Card
+    Card deck[CARDS];
+
+    // مقداردهی مولد اعداد تصادفی
+    srand((unsigned int)time(NULL));
+
+    // ساخت تمام 52 کارت
+    initializeDeck(deck, face, suit);
+
+
+    // ======================================================
+    // 9. نمایش چند کارت قبل از بر زدن
+    // ======================================================
+
+    printf("\nFirst five cards before shuffling:\n");
+
+    for (int i = 0; i < 5; ++i) {
+
+        // ارسال ساختار به تابع به صورت مقدار
+        displayCard(deck[i]);
+    }
+
+
+    // ======================================================
+    // 10. بر زدن کارت‌ها
+    // ======================================================
+
+    shuffle(deck);
+
+
+    // ======================================================
+    // 11. نمایش چند کارت پس از بر زدن
+    // ======================================================
+
+    printf("\nFirst five cards after shuffling:\n");
+
+    for (int i = 0; i < 5; ++i) {
+
+        // ارسال آدرس کارت به تابع
+        displayCardByPointer(&deck[i]);
+    }
+
+
+    // ======================================================
+    // 12. نمایش تمام کارت‌های بر زده شده
+    // ======================================================
+
+    printf("\nAll shuffled cards:\n");
+
+    displayDeck(deck);
+
+
+    // ======================================================
+    // 13. اجرای مثال Union
+    // مربوط به بخش 10.8
+    // ======================================================
+
+    demonstrateUnion();
+
+
+    // پایان موفقیت‌آمیز برنامه
+    return 0;
+}
